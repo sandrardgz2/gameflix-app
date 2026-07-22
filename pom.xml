@@ -22,7 +22,8 @@
 
     <properties>
         <!-- Compile our code targeting Java 21 (runs fine on your Java 26 JVM). -->
-        <java.version>21</java.version>
+        <!-- changed to 17 because it didnt work. -->
+        <java.version>17</java.version>
     </properties>
 
     <dependencies>
