@@ -2,6 +2,8 @@ package com.gameflix;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -34,13 +36,24 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    // Stored as text ("USER"/"ADMIN"). Nullable so accounts created before this
+    // column existed still load; getRole() treats null as USER.
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Role role = Role.USER;
+
     // JPA requires a no-argument constructor.
     public User() {
     }
 
     public User(String username, String password) {
+        this(username, password, Role.USER);
+    }
+
+    public User(String username, String password, Role role) {
         this.username = username;
         this.password = password;
+        this.role = role;
     }
 
     // Getters and setters let JPA read/write the fields.
@@ -62,5 +75,13 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Role getRole() {
+        return role == null ? Role.USER : role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }
