@@ -2,6 +2,8 @@ package com.gameflix;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,10 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserService userService;
+    private final JwtService jwtService;
 
-    // Spring injects UserService here.
-    public AuthController(UserService userService) {
+    // Spring injects UserService and JwtService here.
+    public AuthController(UserService userService, JwtService jwtService) {
         this.userService = userService;
+        this.jwtService = jwtService;
     }
 
     /**
@@ -41,14 +45,24 @@ public class AuthController {
      * POST /login
      */
     @PostMapping("/login")
-    public ResponseEntity<MessageResponse> login(@RequestBody AuthRequest request) {
-        boolean success = userService.login(request.username(), request.password());
+    public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+        return userService.authenticate(request.username(), request.password())
+                .map(user -> ResponseEntity.ok(new AuthResponse(
+                        "Login successful",
+                        jwtService.generateToken(user),
+                        user.getRole().name())))
+                // Same message for "no such user" and "wrong password" so attackers
+                // cannot discover valid usernames.
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(AuthResponse.failure("Invalid username or password")));
+    }
 
-        if (!success) {
-            // 401 UNAUTHORIZED = bad credentials.
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new MessageResponse("Invalid username or password"));
-        }
-        return ResponseEntity.ok(new MessageResponse("Login successful"));
+    /**
+     * Returns the current user. JwtAuthenticationFilter has already validated the
+     * token by the time this runs, so there is no token handling here.
+     */
+    @GetMapping("/me")
+    public ResponseEntity<MessageResponse> me(@AuthenticationPrincipal String username) {
+        return ResponseEntity.ok(new MessageResponse("You are logged in as " + username));
     }
 }

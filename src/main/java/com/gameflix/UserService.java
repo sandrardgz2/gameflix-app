@@ -1,5 +1,7 @@
 package com.gameflix;
 
+import java.util.Optional;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,10 +45,16 @@ public class UserService {
      * @return true only if the user exists AND the password matches the stored hash.
      */
     public boolean login(String username, String rawPassword) {
+        return authenticate(username, rawPassword).isPresent();
+    }
+
+    /**
+     * Same check as login(), but returns the User so the caller can read the role
+     * needed to build a JWT.
+     * @return the matching user, or empty if the credentials are wrong.
+     */
+    public Optional<User> authenticate(String username, String rawPassword) {
         return userRepository.findByUsername(username)
-                // matches() re-hashes the raw password and compares it to the stored hash.
-                .map(user -> passwordEncoder.matches(rawPassword, user.getPassword()))
-                // If the user wasn't found, treat it as a failed login.
-                .orElse(false);
+                .filter(user -> passwordEncoder.matches(rawPassword, user.getPassword()));
     }
 }
