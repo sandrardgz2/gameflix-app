@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - Subscription</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>GameFlix</h1>
+    <div>
+        <a th:href="@{/catalog}">Catalog</a>
+        <a th:if="${isAdmin}" th:href="@{/admin}" style="margin-left:12px;">Manage Games</a>
+        <form th:action="@{/web/logout}" method="post" style="display:inline;">
+            <button type="submit">Sign Out</button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+    <h2>My Subscription</h2>
+
+    <div class="message success" th:if="${param.subscribed}">Subscription updated.</div>
+    <div class="message success" th:if="${param.cancelled}">Subscription cancelled.</div>
+
+    <!-- No subscription record at all -->
+    <p th:if="${subscription} == null">
+        You do not have a subscription yet. Choose a plan below to get started.
+    </p>
+
+    <!-- Existing subscription: show its details and status -->
+    <table th:if="${subscription} != null">
+        <tr>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Renews / Ended</th>
+        </tr>
+        <tr>
+            <td th:text="${subscription.plan.label}">Basic</td>
+            <td>
+                <span th:if="${subscription.active}" class="badge">ACTIVE</span>
+                <span th:unless="${subscription.active}">Expired</span>
+            </td>
+            <td th:text="${subscription.startDate}">start</td>
+            <td th:text="${subscription.endDate}">end</td>
+        </tr>
+    </table>
+
+    <form th:if="${subscription} != null and ${subscription.active}"
+          th:action="@{/web/subscriptions/cancel}" method="post">
+        <button type="submit">Cancel Subscription</button>
+    </form>
+
+    <h2 style="margin-top:40px;">Available Plans</h2>
+
+    <table>
+        <tr>
+            <th>Plan</th>
+            <th>Monthly Price</th>
+            <th></th>
+        </tr>
+        <tr th:each="p : ${plans}">
+            <td th:text="${p.label}">Plan</td>
+            <td th:text="'$' + ${p.monthlyPrice}">$0.00</td>
+            <td>
+                <form th:action="@{/web/subscriptions}" method="post" style="display:inline;">
+                    <!-- The chosen plan travels as a hidden field. -->
+                    <input type="hidden" name="plan" th:value="${p.name()}">
+                    <button type="submit" style="margin-top:0; padding:4px 12px;"
+                            th:text="${subscription} != null ? 'Switch' : 'Subscribe'">Subscribe</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>

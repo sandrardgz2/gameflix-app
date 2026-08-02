@@ -19,9 +19,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AdminWebController {
 
     private final GameService gameService;
+    private final SubscriptionService subscriptionService;
 
-    public AdminWebController(GameService gameService) {
+    public AdminWebController(GameService gameService,
+                              SubscriptionService subscriptionService) {
         this.gameService = gameService;
+        this.subscriptionService = subscriptionService;
     }
 
     /**
@@ -33,7 +36,21 @@ public class AdminWebController {
         model.addAttribute("games", gameService.findAll(null, null));
         model.addAttribute("editing",
                 edit == null ? null : gameService.findById(edit).orElse(null));
+        model.addAttribute("subscriptions", subscriptionService.findAll());
+        model.addAttribute("plans", Plan.values());
         return "admin";
+    }
+
+    @PostMapping("/admin/web/subscriptions/{id}/plan")
+    public String changePlan(@PathVariable Long id, @RequestParam Plan plan) {
+        subscriptionService.changePlan(id, plan);
+        return "redirect:/admin?planChanged";
+    }
+
+    @PostMapping("/admin/web/subscriptions/{id}/delete")
+    public String deleteSubscription(@PathVariable Long id) {
+        subscriptionService.deleteById(id);
+        return "redirect:/admin?subDeleted";
     }
 
     @PostMapping("/admin/web/games")
