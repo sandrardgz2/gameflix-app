@@ -23,15 +23,18 @@ public class WebController {
 
     private final UserService userService;
     private final GameService gameService;
+    private final SubscriptionService subscriptionService;
     private final JwtService jwtService;
     private final long cookieMaxAgeSeconds;
 
     public WebController(UserService userService,
                          GameService gameService,
+                         SubscriptionService subscriptionService,
                          JwtService jwtService,
                          org.springframework.core.env.Environment env) {
         this.userService = userService;
         this.gameService = gameService;
+        this.subscriptionService = subscriptionService;
         this.jwtService = jwtService;
         this.cookieMaxAgeSeconds =
                 Long.parseLong(env.getProperty("jwt.expiration-ms", "3600000")) / 1000;
@@ -109,5 +112,29 @@ public class WebController {
         model.addAttribute("isAdmin", authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
         return "games";
+    }
+
+    /** The signed-in user's own subscription page. */
+    @GetMapping("/subscriptions")
+    public String subscriptions(Authentication authentication, Model model) {
+        model.addAttribute("username", authentication.getName());
+        model.addAttribute("subscription",
+                subscriptionService.findForUser(authentication.getName()).orElse(null));
+        model.addAttribute("plans", Plan.values());
+        model.addAttribute("isAdmin", authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
+        return "subscriptions";
+    }
+
+    @PostMapping("/web/subscriptions")
+    public String subscribe(@RequestParam Plan plan, Authentication authentication) {
+        subscriptionService.subscribe(authentication.getName(), plan);
+        return "redirect:/subscriptions?subscribed";
+    }
+
+    @PostMapping("/web/subscriptions/cancel")
+    public String cancelSubscription(Authentication authentication) {
+        subscriptionService.cancel(authentication.getName());
+        return "redirect:/subscriptions?cancelled";
     }
 }

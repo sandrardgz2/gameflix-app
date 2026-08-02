@@ -14,6 +14,7 @@
         <span>Signed in as <strong th:text="${username}">user</strong></span>
         <span class="badge" th:if="${isAdmin}">ADMIN</span>
         <!-- The link only renders for admins; the /admin URL is protected regardless. -->
+        <a th:href="@{/subscriptions}" style="margin-left:12px;">My Subscription</a>
         <a th:if="${isAdmin}" th:href="@{/admin}" style="margin-left:12px;">Manage Games</a>
         <form th:action="@{/web/logout}" method="post" style="display:inline;">
             <button type="submit">Sign Out</button>

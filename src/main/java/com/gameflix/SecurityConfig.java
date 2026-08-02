@@ -36,8 +36,10 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/register", "/login").permitAll()
-                    // Browser form handlers and static files.
-                    .requestMatchers("/web/**", "/css/**").permitAll()
+                    // Only the form handlers a signed-out visitor needs are public.
+                    // Anything else under /web/ falls through to authenticated().
+                    .requestMatchers("/web/login", "/web/register", "/web/logout").permitAll()
+                    .requestMatchers("/css/**").permitAll()
                     // Rejected requests are forwarded to /error; leaving it protected
                     // would turn a real 403 into a misleading 401.
                     .requestMatchers("/error").permitAll()
