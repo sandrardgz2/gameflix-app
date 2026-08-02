@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>GameFlix</h1>
+</header>
+
+<div class="card">
+    <h2>Sign In</h2>
+
+    <!-- th:if renders the element only when the condition is true. The query
+         parameters come from the redirects in WebController. -->
+    <div class="message error" th:if="${param.error}">
+        Invalid username or password.
+    </div>
+    <div class="message success" th:if="${param.registered}">
+        Account created. Please sign in.
+    </div>
+    <div class="message success" th:if="${param.loggedOut}">
+        You have been signed out.
+    </div>
+
+    <form th:action="@{/web/login}" method="post">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Sign In</button>
+    </form>
+
+    <p style="margin-top:20px; font-size:14px;">
+        No account? <a th:href="@{/register}">Register here</a>
+    </p>
+</div>
+
+</body>
+</html>

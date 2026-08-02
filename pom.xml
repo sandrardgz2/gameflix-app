@@ -46,6 +46,12 @@
             <artifactId>spring-security-crypto</artifactId>
         </dependency>
 
+        <!-- Server-side HTML templating for the web pages. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
         <!-- Endpoint protection and role rules (USER vs ADMIN). -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

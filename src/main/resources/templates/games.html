@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - Catalog</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>GameFlix</h1>
+    <div>
+        <!-- th:text replaces the element's content with the value from the model. -->
+        <span>Signed in as <strong th:text="${username}">user</strong></span>
+        <span class="badge" th:if="${isAdmin}">ADMIN</span>
+        <!-- The link only renders for admins; the /admin URL is protected regardless. -->
+        <a th:if="${isAdmin}" th:href="@{/admin}" style="margin-left:12px;">Manage Games</a>
+        <form th:action="@{/web/logout}" method="post" style="display:inline;">
+            <button type="submit">Sign Out</button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+    <h2>Game Catalog</h2>
+
+    <form th:action="@{/catalog}" method="get">
+        <input type="text" name="search" placeholder="Search by title"
+               th:value="${search}" style="width:260px;">
+        <button type="submit">Search</button>
+    </form>
+
+    <p th:if="${#lists.isEmpty(games)}">No games found.</p>
+
+    <table th:unless="${#lists.isEmpty(games)}">
+        <tr>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Description</th>
+        </tr>
+        <!-- th:each loops over the list, rendering one row per game. -->
+        <tr th:each="game : ${games}">
+            <td th:text="${game.title}">Title</td>
+            <td th:text="${game.genre}">Genre</td>
+            <td th:text="${game.description}">Description</td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>
