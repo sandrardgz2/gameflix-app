@@ -1,0 +1,113 @@
+package com.gameflix;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ * Serves the Thymeleaf pages and handles their form submissions.
+ *
+ * @Controller (not @RestController) means the returned String is a template name
+ * rather than response text. The JSON API in AuthController and GameController is
+ * unchanged; browsers post to /web/* instead because HTML forms send form-encoded
+ * data, not JSON.
+ */
+@Controller
+public class WebController {
+
+    private final UserService userService;
+    private final GameService gameService;
+    private final JwtService jwtService;
+    private final long cookieMaxAgeSeconds;
+
+    public WebController(UserService userService,
+                         GameService gameService,
+                         JwtService jwtService,
+                         org.springframework.core.env.Environment env) {
+        this.userService = userService;
+        this.gameService = gameService;
+        this.jwtService = jwtService;
+        this.cookieMaxAgeSeconds =
+                Long.parseLong(env.getProperty("jwt.expiration-ms", "3600000")) / 1000;
+    }
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String registerPage() {
+        return "register";
+    }
+
+    /**
+     * Verifies the credentials, then stores the JWT in an HttpOnly cookie so the
+     * browser sends it automatically on every following page request.
+     */
+    @PostMapping("/web/login")
+    public String doLogin(@RequestParam String username,
+                          @RequestParam String password,
+                          HttpServletResponse response) {
+
+        return userService.authenticate(username, password)
+                .map(user -> {
+                    Cookie cookie = new Cookie(JwtAuthenticationFilter.COOKIE_NAME,
+                            jwtService.generateToken(user));
+                    // HttpOnly keeps JavaScript from reading the token, which limits
+                    // the damage of a cross-site scripting bug.
+                    cookie.setHttpOnly(true);
+                    cookie.setPath("/");
+                    cookie.setMaxAge((int) cookieMaxAgeSeconds);
+                    response.addCookie(cookie);
+                    return "redirect:/catalog";
+                })
+                .orElse("redirect:/login?error");
+    }
+
+    @PostMapping("/web/register")
+    public String doRegister(@RequestParam String username,
+                             @RequestParam String password) {
+        if (username.isBlank() || password.isBlank()) {
+            return "redirect:/register?error";
+        }
+        if (!userService.register(username, password)) {
+            return "redirect:/register?taken";
+        }
+        return "redirect:/login?registered";
+    }
+
+    /** Replacing the cookie with an expired one removes it from the browser. */
+    @PostMapping("/web/logout")
+    public String doLogout(HttpServletResponse response) {
+        Cookie cookie = new Cookie(JwtAuthenticationFilter.COOKIE_NAME, "");
+        cookie.setHttpOnly(true);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
+        return "redirect:/login?loggedOut";
+    }
+
+    /**
+     * The catalog page. Requires a valid token; SecurityConfig redirects here to
+     * /login when the cookie is missing or expired.
+     */
+    @GetMapping("/catalog")
+    public String catalog(@RequestParam(required = false) String search,
+                          Authentication authentication,
+                          Model model) {
+
+        model.addAttribute("games", gameService.findAll(search, null));
+        model.addAttribute("search", search);
+        model.addAttribute("username", authentication.getName());
+        model.addAttribute("isAdmin", authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
+        return "games";
+    }
+}

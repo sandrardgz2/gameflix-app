@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - Register</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>GameFlix</h1>
+</header>
+
+<div class="card">
+    <h2>Create Account</h2>
+
+    <div class="message error" th:if="${param.taken}">
+        That username is already taken.
+    </div>
+    <div class="message error" th:if="${param.error}">
+        Username and password are required.
+    </div>
+
+    <form th:action="@{/web/register}" method="post">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <p style="margin-top:20px; font-size:14px;">
+        Already have an account? <a th:href="@{/login}">Sign in</a>
+    </p>
+</div>
+
+</body>
+</html>

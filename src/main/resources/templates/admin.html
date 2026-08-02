@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>GameFlix <span class="badge">ADMIN</span></h1>
+    <div>
+        <a th:href="@{/catalog}">Catalog</a>
+        <form th:action="@{/web/logout}" method="post" style="display:inline;">
+            <button type="submit">Sign Out</button>
+        </form>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="message success" th:if="${param.added}">Game added.</div>
+    <div class="message success" th:if="${param.updated}">Game updated.</div>
+    <div class="message success" th:if="${param.deleted}">Game deleted.</div>
+    <div class="message error" th:if="${param.error}">Title and genre are required.</div>
+
+    <!-- One form serves both jobs. When "editing" is set it posts to the update
+         URL and the fields are pre-filled; otherwise it posts to the create URL. -->
+    <h2 th:text="${editing} != null ? 'Edit Game' : 'Add Game'">Add Game</h2>
+
+    <form method="post"
+          th:action="${editing} != null
+                     ? @{'/admin/web/games/' + ${editing.id} + '/update'}
+                     : @{/admin/web/games}">
+
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required
+               th:value="${editing} != null ? ${editing.title} : ''"
+               style="width:320px;">
+
+        <label for="genre">Genre</label>
+        <input type="text" id="genre" name="genre" required
+               th:value="${editing} != null ? ${editing.genre} : ''"
+               style="width:320px;">
+
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description"
+               th:value="${editing} != null ? ${editing.description} : ''"
+               style="width:100%;">
+
+        <button type="submit" th:text="${editing} != null ? 'Save Changes' : 'Add Game'">
+            Add Game
+        </button>
+        <a th:if="${editing} != null" th:href="@{/admin}"
+           style="margin-left:12px; font-size:14px;">Cancel</a>
+    </form>
+
+    <h2 style="margin-top:40px;">Manage Catalog</h2>
+
+    <p th:if="${#lists.isEmpty(games)}">No games in the catalog.</p>
+
+    <table th:unless="${#lists.isEmpty(games)}">
+        <tr>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="game : ${games}">
+            <td th:text="${game.title}">Title</td>
+            <td th:text="${game.genre}">Genre</td>
+            <td>
+                <a th:href="@{/admin(edit=${game.id})}">Edit</a>
+                <!-- POST, not a link: a GET request must never delete data. -->
+                <form method="post" style="display:inline; margin-left:10px;"
+                      th:action="@{'/admin/web/games/' + ${game.id} + '/delete'}">
+                    <button type="submit" style="margin-top:0; padding:4px 10px;">Delete</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+</body>
+</html>
