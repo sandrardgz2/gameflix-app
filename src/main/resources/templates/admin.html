@@ -8,13 +8,16 @@
 <body>
 
 <header>
-    <h1>GameFlix <span class="badge">ADMIN</span></h1>
-    <div>
+    <div th:replace="~{fragments :: brand}"></div>
+    <p class="tagline">Administrator Console</p>
+    <nav>
+        <span class="badge">ADMIN</span>
         <a th:href="@{/catalog}">Catalog</a>
+        <a th:href="@{/subscriptions}">My Subscription</a>
         <form th:action="@{/web/logout}" method="post" style="display:inline;">
-            <button type="submit">Sign Out</button>
+            <button type="submit" class="secondary" style="margin-top:0;">Sign Out</button>
         </form>
-    </div>
+    </nav>
 </header>
 
 <div class="container">
@@ -28,7 +31,9 @@
 
     <!-- One form serves both jobs. When "editing" is set it posts to the update
          URL and the fields are pre-filled; otherwise it posts to the create URL. -->
-    <h2 th:text="${editing} != null ? 'Edit Game' : 'Add Game'">Add Game</h2>
+    <div class="section-title">
+        <h2 th:text="${editing} != null ? 'Edit Game' : 'Add Game'">Add Game</h2>
+    </div>
 
     <form method="post"
           th:action="${editing} != null
@@ -38,28 +43,27 @@
         <label for="title">Title</label>
         <input type="text" id="title" name="title" required
                th:value="${editing} != null ? ${editing.title} : ''"
-               style="width:320px;">
+               style="max-width:360px;">
 
         <label for="genre">Genre</label>
         <input type="text" id="genre" name="genre" required
                th:value="${editing} != null ? ${editing.genre} : ''"
-               style="width:320px;">
+               style="max-width:360px;">
 
         <label for="description">Description</label>
         <input type="text" id="description" name="description"
-               th:value="${editing} != null ? ${editing.description} : ''"
-               style="width:100%;">
+               th:value="${editing} != null ? ${editing.description} : ''">
 
         <button type="submit" th:text="${editing} != null ? 'Save Changes' : 'Add Game'">
             Add Game
         </button>
         <a th:if="${editing} != null" th:href="@{/admin}"
-           style="margin-left:12px; font-size:14px;">Cancel</a>
+           style="margin-left:14px; font-size:13px;">Cancel</a>
     </form>
 
-    <h2 style="margin-top:40px;">Manage Catalog</h2>
+    <div class="section-title"><h2>Manage Catalog</h2></div>
 
-    <p th:if="${#lists.isEmpty(games)}">No games in the catalog.</p>
+    <p class="empty" th:if="${#lists.isEmpty(games)}">No games in the catalog.</p>
 
     <table th:unless="${#lists.isEmpty(games)}">
         <tr>
@@ -69,21 +73,21 @@
         </tr>
         <tr th:each="game : ${games}">
             <td th:text="${game.title}">Title</td>
-            <td th:text="${game.genre}">Genre</td>
+            <td><span class="genre-tag" th:text="${game.genre}">Genre</span></td>
             <td>
                 <a th:href="@{/admin(edit=${game.id})}">Edit</a>
                 <!-- POST, not a link: a GET request must never delete data. -->
-                <form method="post" style="display:inline; margin-left:10px;"
+                <form method="post" style="display:inline; margin-left:12px;"
                       th:action="@{'/admin/web/games/' + ${game.id} + '/delete'}">
-                    <button type="submit" style="margin-top:0; padding:4px 10px;">Delete</button>
+                    <button type="submit" class="secondary">Delete</button>
                 </form>
             </td>
         </tr>
     </table>
 
-    <h2 style="margin-top:40px;">Manage Subscriptions</h2>
+    <div class="section-title"><h2>Manage Subscriptions</h2></div>
 
-    <p th:if="${#lists.isEmpty(subscriptions)}">No subscriptions yet.</p>
+    <p class="empty" th:if="${#lists.isEmpty(subscriptions)}">No subscriptions yet.</p>
 
     <table th:unless="${#lists.isEmpty(subscriptions)}">
         <tr>
@@ -98,7 +102,7 @@
             <td th:text="${sub.plan.label}">Basic</td>
             <td>
                 <span th:if="${sub.active}" class="badge">ACTIVE</span>
-                <span th:unless="${sub.active}">Expired</span>
+                <span th:unless="${sub.active}" class="badge muted">EXPIRED</span>
             </td>
             <td th:text="${sub.endDate}">end</td>
             <td>
@@ -110,11 +114,11 @@
                                 th:text="${p.label}"
                                 th:selected="${p == sub.plan}">Plan</option>
                     </select>
-                    <button type="submit" style="margin-top:0; padding:4px 10px;">Change</button>
+                    <button type="submit">Change</button>
                 </form>
                 <form method="post" style="display:inline; margin-left:8px;"
                       th:action="@{'/admin/web/subscriptions/' + ${sub.id} + '/delete'}">
-                    <button type="submit" style="margin-top:0; padding:4px 10px;">Delete</button>
+                    <button type="submit" class="secondary">Delete</button>
                 </form>
             </td>
         </tr>
