@@ -7,12 +7,14 @@
 </head>
 <body>
 
-<header>
-    <h1>GameFlix</h1>
+<header class="compact">
+    <div th:replace="~{fragments :: brand}"></div>
+    <p class="tagline">Unlimited games. One subscription.</p>
 </header>
 
 <div class="card">
     <h2>Create Account</h2>
+    <p class="card-sub">Join GameFlix and start playing today.</p>
 
     <div class="message error" th:if="${param.taken}">
         That username is already taken.
@@ -28,10 +30,10 @@
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required>
 
-        <button type="submit">Register</button>
+        <button type="submit" style="width:100%;">Register</button>
     </form>
 
-    <p style="margin-top:20px; font-size:14px;">
+    <p style="margin-top:22px; font-size:13px; color:#8fa294;">
         Already have an account? <a th:href="@{/login}">Sign in</a>
     </p>
 </div>
