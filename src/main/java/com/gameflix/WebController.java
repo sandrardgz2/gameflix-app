@@ -137,4 +137,41 @@ public class WebController {
         subscriptionService.cancel(authentication.getName());
         return "redirect:/subscriptions?cancelled";
     }
+
+    /** The signed-in user's own account details. */
+    @GetMapping("/account")
+    public String account(Authentication authentication, Model model) {
+        String username = authentication.getName();
+        model.addAttribute("username", username);
+        model.addAttribute("subscription", subscriptionService.findForUser(username).orElse(null));
+        model.addAttribute("minLength", UserService.MIN_PASSWORD_LENGTH);
+        model.addAttribute("isAdmin", authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")));
+        return "account";
+    }
+
+    /**
+     * Changes the signed-in user's password.
+     *
+     * The username comes from the token, never the form, so a user can only ever
+     * change their own password. The confirmation field is checked here because it
+     * is a form concern; the current-password check lives in UserService.
+     */
+    @PostMapping("/web/account/password")
+    public String changePassword(@RequestParam String currentPassword,
+                                 @RequestParam String newPassword,
+                                 @RequestParam String confirmPassword,
+                                 Authentication authentication) {
+
+        if (!newPassword.equals(confirmPassword)) {
+            return "redirect:/account?mismatch";
+        }
+        if (newPassword.length() < UserService.MIN_PASSWORD_LENGTH) {
+            return "redirect:/account?tooShort";
+        }
+        if (!userService.changePassword(authentication.getName(), currentPassword, newPassword)) {
+            return "redirect:/account?wrong";
+        }
+        return "redirect:/account?changed";
+    }
 }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GameFlix - My Account</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header>
+    <div th:replace="~{fragments :: brand}"></div>
+    <p class="tagline">Unlimited games. One subscription.</p>
+    <nav>
+        <span class="user-label">Signed in as <strong th:text="${username}">user</strong></span>
+        <a th:href="@{/catalog}">Catalog</a>
+        <a th:href="@{/subscriptions}">My Subscription</a>
+        <a th:if="${isAdmin}" th:href="@{/admin}">Manage</a>
+        <form th:action="@{/web/logout}" method="post" style="display:inline;">
+            <button type="submit" class="secondary" style="margin-top:0;">Sign Out</button>
+        </form>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="section-title"><h2>Account Details</h2></div>
+
+    <div class="message success" th:if="${param.changed}">Your password has been updated.</div>
+    <div class="message error" th:if="${param.wrong}">Your current password is incorrect.</div>
+    <div class="message error" th:if="${param.mismatch}">The new passwords do not match.</div>
+    <div class="message error" th:if="${param.tooShort}">
+        New password must be at least <span th:text="${minLength}">8</span> characters.
+    </div>
+
+    <table>
+        <tr>
+            <th>Username</th>
+            <th>Account Type</th>
+            <th>Subscription</th>
+        </tr>
+        <tr>
+            <td th:text="${username}">user</td>
+            <td>
+                <span class="badge" th:if="${isAdmin}">ADMIN</span>
+                <span class="badge muted" th:unless="${isAdmin}">MEMBER</span>
+            </td>
+            <td>
+                <span th:if="${subscription} == null" class="empty">No subscription</span>
+                <span th:if="${subscription} != null and ${subscription.active}">
+                    <span class="badge">ACTIVE</span>
+                    <span th:text="${subscription.plan.label}">Plan</span>
+                </span>
+                <span th:if="${subscription} != null and !${subscription.active}">
+                    <span class="badge muted">EXPIRED</span>
+                    <span th:text="${subscription.plan.label}">Plan</span>
+                </span>
+            </td>
+        </tr>
+    </table>
+
+    <div class="section-title"><h2>Change Password</h2></div>
+
+    <form th:action="@{/web/account/password}" method="post" style="max-width:420px;">
+        <label for="currentPassword">Current Password</label>
+        <input type="password" id="currentPassword" name="currentPassword" required>
+
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword" name="newPassword" required
+               th:attr="minlength=${minLength}">
+
+        <label for="confirmPassword">Confirm New Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" required
+               th:attr="minlength=${minLength}">
+
+        <button type="submit">Update Password</button>
+    </form>
+
+    <p style="margin-top:16px; font-size:13px; color:#8fa294;">
+        Passwords must be at least <span th:text="${minLength}">8</span> characters.
+    </p>
+
+</div>
+
+</body>
+</html>

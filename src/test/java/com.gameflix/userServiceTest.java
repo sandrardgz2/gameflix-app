@@ -122,6 +122,70 @@ class UserServiceTest {
     }
 
     @Test
+    void changePassword_ShouldSucceed_WithCorrectCurrentPassword() {
+
+        String hashedPassword =
+                new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+                        .encode("oldPassword1");
+
+        User user = new User("validUser", hashedPassword);
+
+        when(userRepository.findByUsername("validUser"))
+                .thenReturn(Optional.of(user));
+
+        boolean result =
+                userService.changePassword(
+                        "validUser",
+                        "oldPassword1",
+                        "brandNewPassword1"
+                );
+
+        Assertions.assertTrue(result);
+        // The stored value must be a new hash, never the raw text.
+        Assertions.assertNotEquals("brandNewPassword1", user.getPassword());
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void changePassword_ShouldFail_WithWrongCurrentPassword() {
+
+        String hashedPassword =
+                new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder()
+                        .encode("oldPassword1");
+
+        User user = new User("validUser", hashedPassword);
+
+        when(userRepository.findByUsername("validUser"))
+                .thenReturn(Optional.of(user));
+
+        boolean result =
+                userService.changePassword(
+                        "validUser",
+                        "wrongCurrent",
+                        "brandNewPassword1"
+                );
+
+        Assertions.assertFalse(result);
+        Assertions.assertEquals(hashedPassword, user.getPassword());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void changePassword_ShouldFail_WhenNewPasswordTooShort() {
+
+        boolean result =
+                userService.changePassword(
+                        "validUser",
+                        "oldPassword1",
+                        "short"
+                );
+
+        Assertions.assertFalse(result);
+        // Rejected before any lookup, so the repository is never touched.
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
     void register_ShouldDefaultToUserRole() {
 
         when(userRepository.existsByUsername("newUser"))
