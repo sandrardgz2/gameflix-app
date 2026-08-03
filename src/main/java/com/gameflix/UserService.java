@@ -57,4 +57,29 @@ public class UserService {
         return userRepository.findByUsername(username)
                 .filter(user -> passwordEncoder.matches(rawPassword, user.getPassword()));
     }
+
+    /** Minimum length enforced when a password is changed. */
+    public static final int MIN_PASSWORD_LENGTH = 8;
+
+    /**
+     * Changes a user's password. Re-checks the current password first, so knowing
+     * only a stolen session is not enough to take over the account.
+     *
+     * @return true if the password was changed, false if the current password was
+     *         wrong or the new one is too short.
+     */
+    public boolean changePassword(String username, String currentPassword, String newPassword) {
+        if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
+            return false;
+        }
+        return authenticate(username, currentPassword).map(user -> {
+            user.setPassword(passwordEncoder.encode(newPassword));
+            userRepository.save(user);
+            return true;
+        }).orElse(false);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
 }

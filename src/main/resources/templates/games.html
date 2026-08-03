@@ -15,6 +15,7 @@
         <span class="user-label">Signed in as <strong th:text="${username}">user</strong></span>
         <span class="badge" th:if="${isAdmin}">ADMIN</span>
         <a th:href="@{/subscriptions}">My Subscription</a>
+        <a th:href="@{/account}">My Account</a>
         <a th:if="${isAdmin}" th:href="@{/admin}">Manage</a>
         <form th:action="@{/web/logout}" method="post" style="display:inline;">
             <button type="submit" class="secondary" style="margin-top:0;">Sign Out</button>
