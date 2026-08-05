@@ -115,12 +115,8 @@ SAMPLE DATA
 4. WHAT TO LOOK AT
 ================================================================================
 
-    /login           Sign in
-    /register        Create an account
-    /catalog         Game catalog (carousel) - any signed-in user
-    /subscriptions   View, choose, switch or cancel a plan
-    /account         Account details and change password
-    /admin           Add/edit/delete games and manage subscriptions - ADMIN only
+
+
 
 REST API (usable from Postman with an "Authorization: Bearer <token>" header)
 
@@ -137,6 +133,7 @@ REST API (usable from Postman with an "Authorization: Bearer <token>" header)
     POST   /subscriptions/cancel      Cancel
     GET    /admin/subscriptions       All subscriptions        (ADMIN)
 
+    A request with a missing or blank field returns 400 (bad request).
     A request with no token returns 401 (identity unknown).
     A USER token on an /admin route returns 403 (identity known, not permitted).
 
@@ -147,7 +144,7 @@ REST API (usable from Postman with an "Authorization: Bearer <token>" header)
 
     mvn test
 
-    29 unit tests covering UserService, GameService, SubscriptionService and
+    31 unit tests covering UserService, GameService, SubscriptionService and
     JwtService. They use Mockito mocks, so no database is required to run them.
 
 
