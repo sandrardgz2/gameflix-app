@@ -31,14 +31,15 @@ public class AuthController {
      */
     @PostMapping("/register")
     public ResponseEntity<MessageResponse> register(@RequestBody AuthRequest request) {
-        boolean created = userService.register(request.username(), request.password());
-
-        if (!created) {
+        return switch (userService.register(request.username(), request.password())) {
+            case SUCCESS -> ResponseEntity.ok(
+                    new MessageResponse("User registered successfully"));
             // 409 HTTP status for "already exists".
-            return ResponseEntity.status(HttpStatus.CONFLICT)
+            case USERNAME_TAKEN -> ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(new MessageResponse("Username already exists"));
-        }
-        return ResponseEntity.ok(new MessageResponse("User registered successfully"));
+            case INVALID_INPUT -> ResponseEntity.badRequest()
+                    .body(new MessageResponse("Username and password are required"));
+        };
     }
 
     /**

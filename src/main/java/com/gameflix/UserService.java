@@ -26,18 +26,25 @@ public class UserService {
     }
 
     /**
-     * Registers a new user.
-     * @return true if created, false if the username is already taken.
+     * Registers a new user. Validation lives here rather than in the callers so
+     * the REST endpoint and the web form cannot drift apart.
      */
-    public boolean register(String username, String rawPassword) {
+    public RegistrationResult register(String username, String rawPassword) {
+        if (isBlank(username) || isBlank(rawPassword)) {
+            return RegistrationResult.INVALID_INPUT;
+        }
         // Usernames must be unique.
         if (userRepository.existsByUsername(username)) {
-            return false;
+            return RegistrationResult.USERNAME_TAKEN;
         }
         // Hashed password.
         String hashed = passwordEncoder.encode(rawPassword);
         userRepository.save(new User(username, hashed));
-        return true;
+        return RegistrationResult.SUCCESS;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     /**
@@ -77,9 +84,5 @@ public class UserService {
             userRepository.save(user);
             return true;
         }).orElse(false);
-    }
-
-    public Optional<User> findByUsername(String username) {
-        return userRepository.findByUsername(username);
     }
 }

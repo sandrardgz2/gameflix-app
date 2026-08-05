@@ -28,30 +28,52 @@ class UserServiceTest {
         when(userRepository.existsByUsername("newUser"))
                 .thenReturn(false);
 
-        boolean result =
+        RegistrationResult result =
                 userService.register(
                         "newUser",
                         "password123"
                 );
 
-        Assertions.assertTrue(result);
+        Assertions.assertEquals(RegistrationResult.SUCCESS, result);
 
         verify(userRepository).save(any(User.class));
     }
 
     @Test
-    void register_ShouldReturnFalse_WhenUsernameAlreadyExists() {
+    void register_ShouldReportTaken_WhenUsernameAlreadyExists() {
 
         when(userRepository.existsByUsername("duplicateUser"))
                 .thenReturn(true);
 
-        boolean result =
+        RegistrationResult result =
                 userService.register(
                         "duplicateUser",
                         "password123"
                 );
 
-        Assertions.assertFalse(result);
+        Assertions.assertEquals(RegistrationResult.USERNAME_TAKEN, result);
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void register_ShouldRejectNullValues() {
+
+        Assertions.assertEquals(RegistrationResult.INVALID_INPUT,
+                userService.register(null, "password123"));
+        Assertions.assertEquals(RegistrationResult.INVALID_INPUT,
+                userService.register("newUser", null));
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void register_ShouldRejectBlankValues() {
+
+        Assertions.assertEquals(RegistrationResult.INVALID_INPUT,
+                userService.register("", ""));
+        Assertions.assertEquals(RegistrationResult.INVALID_INPUT,
+                userService.register("   ", "password123"));
 
         verify(userRepository, never()).save(any(User.class));
     }

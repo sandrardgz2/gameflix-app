@@ -77,13 +77,11 @@ public class WebController {
     @PostMapping("/web/register")
     public String doRegister(@RequestParam String username,
                              @RequestParam String password) {
-        if (username.isBlank() || password.isBlank()) {
-            return "redirect:/register?error";
-        }
-        if (!userService.register(username, password)) {
-            return "redirect:/register?taken";
-        }
-        return "redirect:/login?registered";
+        return switch (userService.register(username, password)) {
+            case SUCCESS -> "redirect:/login?registered";
+            case USERNAME_TAKEN -> "redirect:/register?taken";
+            case INVALID_INPUT -> "redirect:/register?error";
+        };
     }
 
     /** Replacing the cookie with an expired one removes it from the browser. */
