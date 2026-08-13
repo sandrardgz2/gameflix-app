@@ -61,5 +61,21 @@ public class DataSeeder implements CommandLineRunner {
                 "Help Madeline survive her journey to the top of Celeste Mountain."));
         gameRepository.save(new Game("Hades", "Roguelike",
                 "Defy the god of the dead as you hack and slash out of the Underworld."));
+        gameRepository.save(new Game("Elden Ring", "Action RPG",
+                "Journey through a vast dark fantasy world as the Elden Lord."));
+        gameRepository.save(new Game("Outer Wilds", "Exploration",
+                "Unravel the mystery of a solar system trapped in a time loop."));
+        gameRepository.save(new Game("Disco Elysium", "RPG",
+                "Solve a murder as a detective with a shattered memory."));
+        gameRepository.save(new Game("Slay the Spire", "Deck-builder",
+                "Craft a deck, climb the spire and defeat what waits at the top."));
+        gameRepository.save(new Game("Cuphead", "Run and Gun",
+                "Take on relentless bosses in a hand-drawn 1930s cartoon world."));
+        gameRepository.save(new Game("Portal 2", "Puzzle",
+                "Bend space with a portal gun to escape an underground laboratory."));
+        gameRepository.save(new Game("Stray", "Adventure",
+                "Roam a forgotten cyber city as a stray cat searching for home."));
+        gameRepository.save(new Game("Undertale", "RPG",
+                "Fall into a world of monsters where you choose to fight or spare."));
     }
 }
