@@ -67,7 +67,7 @@
                 <span th:text="'$' + ${p.monthlyPrice}">$0.00</span>
                 <small>/mo</small>
             </div>
-
+            <p class="plan-desc" th:text="${p.description}">Description</p>
             <span class="badge" style="visibility:hidden;"
                   th:style="${subscription} != null and ${subscription.plan} == ${p}
                             ? 'visibility:visible' : 'visibility:hidden'">CURRENT</span>
